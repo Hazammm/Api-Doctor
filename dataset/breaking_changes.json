@@ -1,0 +1,44 @@
+[
+  {
+    "id": "pandas-2.0-append-removed",
+    "library": "pandas",
+    "old_version": "1.5.3",
+    "new_version": "2.0.0",
+    "change_type": "function_removed",
+    "description": "DataFrame.append() and Series.append() have been removed in pandas 2.0.0. Use pd.concat() instead.",
+    "old_api": "df.append(other, ignore_index=False)",
+    "new_api": "pd.concat([df, other], ignore_index=False)",
+    "sample_code": "import pandas as pd\n\ndef add_record(df, record):\n    return df.append(record, ignore_index=True)\n",
+    "correct_fix": "import pandas as pd\n\ndef add_record(df, record):\n    return pd.concat([df, pd.DataFrame([record])], ignore_index=True)\n",
+    "source_url": "https://pandas.pydata.org/docs/whatsnew/v2.0.0.html#removals",
+    "difficulty": "medium"
+  },
+  {
+    "id": "pandas-2.0-ix-removed",
+    "library": "pandas",
+    "old_version": "0.20.0",
+    "new_version": "1.0.0",
+    "change_type": "attribute_removed",
+    "description": "DataFrame.ix[] accessor has been fully removed. Use .loc[] for label indexing or .iloc[] for positional indexing.",
+    "old_api": "df.ix[0, 'col']",
+    "new_api": "df.loc[0, 'col'] / df.iloc[0, 0]",
+    "sample_code": "val = df.ix[5, 'name']",
+    "correct_fix": "val = df.loc[5, 'name']",
+    "source_url": "https://pandas.pydata.org/pandas-docs/version/1.0.0/whatsnew/v1.0.0.html",
+    "difficulty": "easy"
+  },
+  {
+    "id": "requests-2.28-json-decode-error",
+    "library": "requests",
+    "old_version": "2.27.0",
+    "new_version": "2.28.0",
+    "change_type": "exception_changed",
+    "description": "Response.json() now raises simplejson.errors.JSONDecodeError or json.JSONDecodeError instead of ValueError on malformed JSON.",
+    "old_api": "except ValueError:",
+    "new_api": "except requests.exceptions.JSONDecodeError:",
+    "sample_code": "try:\n    data = res.json()\nexcept ValueError:\n    data = {}\n",
+    "correct_fix": "try:\n    data = res.json()\nexcept requests.exceptions.JSONDecodeError:\n    data = {}\n",
+    "source_url": "https://github.com/psf/requests/blob/main/history.md#2280-2022-06-09",
+    "difficulty": "medium"
+  }
+]

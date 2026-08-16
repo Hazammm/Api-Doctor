@@ -1,0 +1,336 @@
+/* ── OpenClaw Design Tokens & Styles for APIDoctor ── */
+
+:root, [data-theme="dark"] {
+  --ad-bg-primary:        #0a0a0c;
+  --ad-bg-surface:        #111114;
+  --ad-bg-elevated:       #18181b;
+  --ad-bg-hover:          #1e1e22;
+  --ad-bg-code:           #0d0d10;
+
+  --ad-border-subtle:     #1e1e24;
+  --ad-border-default:    #27272a;
+  --ad-border-strong:     #3f3f46;
+
+  --ad-text-primary:      #fafafa;
+  --ad-text-secondary:    #a1a1aa;
+  --ad-text-muted:        #71717a;
+  --ad-text-inverse:      #0a0a0c;
+
+  --ad-accent-primary:    #22d3ee;
+  --ad-accent-secondary:  #f59e0b;
+  --ad-accent-primary-dim:#22d3ee22;
+  --ad-accent-gradient:   linear-gradient(135deg, #22d3ee, #06b6d4, #0891b2);
+
+  --ad-success:           #22c55e;
+  --ad-warning:           #f59e0b;
+  --ad-error:             #ef4444;
+
+  --logo-gradient-start:  #22d3ee;
+  --logo-gradient-end:    #06b6d4;
+}
+
+[data-theme="light"] {
+  --ad-bg-primary:        #fafafa;
+  --ad-bg-surface:        #ffffff;
+  --ad-bg-elevated:       #f4f4f5;
+  --ad-bg-hover:          #e4e4e7;
+  --ad-bg-code:           #f4f4f5;
+
+  --ad-border-subtle:     #e4e4e7;
+  --ad-border-default:    #d4d4d8;
+  --ad-border-strong:     #a1a1aa;
+
+  --ad-text-primary:      #09090b;
+  --ad-text-secondary:    #3f3f46;
+  --ad-text-muted:        #71717a;
+  --ad-text-inverse:      #fafafa;
+
+  --ad-accent-primary:    #0891b2;
+  --ad-accent-secondary:  #d97706;
+  --ad-accent-primary-dim:#0891b222;
+}
+
+:root {
+  --ad-font-sans:   'Switzer', 'Inter', -apple-system, sans-serif;
+  --ad-font-mono:   'JetBrains Mono', monospace;
+  --ad-font-accent: 'Sentient', Georgia, serif;
+
+  --ad-content-width: 740px;
+  --ad-radius-sm: 4px;
+  --ad-radius-md: 8px;
+  --ad-radius-lg: 12px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body.ad-app-surface {
+  background-color: var(--ad-bg-primary);
+  color: var(--ad-text-primary);
+  font-family: var(--ad-font-sans);
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* OpenClaw Centered Rail Layout */
+.ad-container {
+  max-width: var(--ad-content-width);
+  margin: 0 auto;
+  padding: 0 1.5rem 4rem 1.5rem;
+}
+
+/* OpenClaw Header Bar */
+.ad-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: 56px;
+  background-color: rgba(10, 10, 12, 0.8);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--ad-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+}
+
+.ad-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--ad-text-primary);
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.ad-brand-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--ad-accent-primary);
+}
+
+.ad-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.ad-nav-link {
+  font-family: var(--ad-font-mono);
+  font-size: 0.82rem;
+  color: var(--ad-text-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+  cursor: pointer;
+}
+
+.ad-nav-link:hover, .ad-nav-link.active {
+  color: var(--ad-text-primary);
+}
+
+/* Theme Toggle Button */
+.ad-theme-btn {
+  background: transparent;
+  border: 1px solid var(--ad-border-subtle);
+  color: var(--ad-text-muted);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ad-theme-btn:hover {
+  color: var(--ad-text-primary);
+  border-color: var(--ad-border-strong);
+}
+
+/* OpenClaw Eyebrow / Section Title */
+.ad-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 2.5rem 0 1.25rem 0;
+}
+
+.ad-eyebrow {
+  font-family: var(--ad-font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ad-accent-primary);
+}
+
+/* OpenClaw Hero Component */
+.ad-hero {
+  text-align: center;
+  padding: 4rem 0 3rem 0;
+}
+
+.ad-hero-eyebrow {
+  font-family: var(--ad-font-mono);
+  font-size: 0.8rem;
+  color: var(--ad-text-muted);
+  margin-bottom: 1rem;
+}
+
+.ad-hero-title {
+  font-size: 3rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin-bottom: 1rem;
+}
+
+.ad-hero-title em {
+  font-family: var(--ad-font-accent);
+  font-style: italic;
+  color: var(--ad-accent-primary);
+  font-weight: 400;
+}
+
+.ad-hero-desc {
+  font-size: 1.1rem;
+  color: var(--ad-text-secondary);
+  max-width: 520px;
+  margin: 0 auto 2rem auto;
+}
+
+.ad-hero-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+/* Buttons */
+.ad-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0.65rem 1.25rem;
+  border-radius: var(--ad-radius-md);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.15s ease;
+  border: none;
+}
+
+.ad-btn-primary {
+  background: var(--ad-accent-primary);
+  color: var(--ad-text-inverse);
+}
+
+.ad-btn-primary:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.ad-btn-ghost {
+  background: transparent;
+  border: 1px solid var(--ad-border-default);
+  color: var(--ad-text-secondary);
+}
+
+.ad-btn-ghost:hover {
+  color: var(--ad-text-primary);
+  border-color: var(--ad-border-strong);
+}
+
+/* Terminal / Code Block */
+.ad-code-block {
+  background-color: var(--ad-bg-code);
+  border: 1px solid var(--ad-border-subtle);
+  border-radius: var(--ad-radius-lg);
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+
+.ad-code-header {
+  background-color: var(--ad-bg-surface);
+  border-bottom: 1px solid var(--ad-border-subtle);
+  padding: 0.5rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--ad-font-mono);
+  font-size: 0.75rem;
+  color: var(--ad-text-muted);
+}
+
+.ad-code-body {
+  padding: 1.25rem;
+  font-family: var(--ad-font-mono);
+  font-size: 0.85rem;
+  color: var(--ad-text-secondary);
+}
+
+.ad-prompt-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ad-prompt-symbol {
+  color: var(--ad-accent-primary);
+}
+
+/* Card Grids */
+.ad-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.ad-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+@media (max-width: 640px) {
+  .ad-grid-2, .ad-grid-4 {
+    grid-template-columns: 1fr;
+  }
+  .ad-hero-title {
+    font-size: 2.2rem;
+  }
+}
+
+.ad-card {
+  background-color: var(--ad-bg-surface);
+  border: 1px solid var(--ad-border-subtle);
+  border-radius: var(--ad-radius-md);
+  padding: 1.25rem;
+  transition: all 0.2s ease;
+}
+
+.ad-card:hover {
+  border-color: var(--ad-border-default);
+  transform: translateY(-2px);
+}
+
+.ad-stat-label {
+  font-family: var(--ad-font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--ad-text-muted);
+}
+
+.ad-stat-val {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--ad-text-primary);
+  margin-top: 0.25rem;
+}
