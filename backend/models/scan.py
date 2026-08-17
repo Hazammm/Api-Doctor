@@ -1,12 +1,8 @@
-import uuid
 from datetime import datetime, timezone
 from sqlalchemy import Column, String, Integer, Float, Text, DateTime
 from sqlalchemy.orm import relationship
 from backend.database import Base
-
-
-def generate_uuid():
-    return str(uuid.uuid4())
+from backend.models.utils import generate_uuid
 
 
 class Scan(Base):
@@ -36,3 +32,4 @@ class Scan(Base):
     # Relationships
     dependencies = relationship("Dependency", back_populates="scan", cascade="all, delete-orphan")
     pull_request = relationship("PullRequest", back_populates="scan", uselist=False, cascade="all, delete-orphan")
+    pipeline_logs = relationship("PipelineLog", back_populates="scan", cascade="all, delete-orphan")

@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from sqlalchemy import Column, String, Integer, Text, DateTime, ForeignKey, JSON
+from sqlalchemy.orm import relationship
 from backend.database import Base
 
 
@@ -13,3 +14,6 @@ class PipelineLog(Base):
     message = Column(Text, nullable=False)
     metadata_json = Column(JSON, nullable=True)
     timestamp = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+    # Relationships
+    scan = relationship("Scan", back_populates="pipeline_logs")

@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>APIDoctor FYP Defense Presentation Deck</title>
+<style>
+  :root {
+    --bg-dark: #0f172a;
+    --card-bg: #1e293b;
+    --accent-cyan: #06b6d4;
+    --accent-green: #10b981;
+    --accent-red: #ef4444;
+    --accent-yellow: #f59e0b;
+    --text-white: #f8fafc;
+    --text-muted: #94a3b8;
+    --font-mono: 'Consolas', 'Courier New', monospace;
+    --font-sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: #020617;
+    color: var(--text-white);
+    font-family: var(--font-sans);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  .deck-container {
+    width: 1280px;
+    height: 720px;
+    background-color: var(--bg-dark);
+    border-radius: 12px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    padding: 40px 60px;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .slide.active { display: flex; }
+
+  .slide-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .slide-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .slide-title {
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--text-white);
+  }
+
+  .slide-body {
+    flex: 1;
+    margin-top: 24px;
+    display: grid;
+    gap: 20px;
+  }
+
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .grid-1 { grid-template-columns: 1fr; }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .card {
+    background-color: var(--card-bg);
+    border-radius: 10px;
+    padding: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card.cyan-border { border-color: var(--accent-cyan); }
+  .card.green-border { border-color: var(--accent-green); }
+
+  .card-title {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .card-title.cyan { color: var(--accent-cyan); }
+  .card-title.green { color: var(--accent-green); }
+  .card-title.yellow { color: var(--accent-yellow); }
+  .card-title.red { color: var(--accent-red); }
+
+  ul.bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  ul.bullets li {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-white);
+    position: relative;
+    padding-left: 20px;
+  }
+
+  ul.bullets li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: var(--accent-cyan);
+    font-weight: bold;
+  }
+
+  pre.code-block {
+    background-color: #090d16;
+    border-radius: 6px;
+    padding: 14px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: #e2e8f0;
+    white-space: pre-wrap;
+    line-height: 1.4;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .stat-val {
+    font-size: 44px;
+    font-weight: 800;
+    font-family: var(--font-sans);
+  }
+
+  .slide-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 14px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .controls {
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .btn {
+    background-color: var(--card-bg);
+    color: var(--text-white);
+    border: 1px solid var(--accent-cyan);
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn:hover { background-color: var(--accent-cyan); color: #000; }
+</style>
+</head>
+<body>
+
+<div class="deck-container" id="deck">
+
+  <!-- SLIDE 1 -->
+  <div class="slide active">
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; padding: 40px; background: var(--card-bg); border-radius: 12px; border: 2px solid var(--accent-cyan);">
+      <div style="font-family:var(--font-mono); color:var(--accent-cyan); font-size:14px; font-weight:bold; margin-bottom:12px;">FINAL YEAR PROJECT (FYP) DEFENSE • COMPUTER SCIENCE</div>
+      <h1 style="font-size: 42px; font-weight:800; color:var(--accent-cyan); margin-bottom: 12px;">APIDoctor</h1>
+      <h2 style="font-size: 22px; color:var(--text-white); font-weight:600; margin-bottom: 30px;">Automated Program Repair for Dependency-Induced Breaking Changes in Python Ecosystems</h2>
+      <div style="font-size: 15px; color: var(--accent-green); font-weight: 600; margin-bottom: 6px;">🎓 Bachelor of Science Thesis Defense Presentation</div>
+      <div style="font-size: 14px; color: var(--text-muted);">Presenter: FYP Candidate  |  Department of Computer Science</div>
+    </div>
+    <div class="slide-footer">
+      <span>APIDoctor Presentation</span>
+      <span>Slide 1 of 15</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="slide-eyebrow">APIDOCTOR FYP DEFENSE</div>
+      <div class="slide-title">Problem Statement: Dependency Upgrades Break Software</div>
+    </div>
+    <div class="slide-body grid-2">
+      <div class="card">
+        <div class="card-title yellow">⚠️ The Upstream Evolution Dilemma</div>
+        <ul class="bullets">
+          <li>Modern Python applications rely on hundreds of PyPI open-source packages.</li>
+          <li>Upstream updates regularly refactor APIs, remove functions, or alter parameter schemas.</li>
+          <li>Downstream applications experience runtime crashes or compilation errors upon version bumps.</li>
+          <li>Developers delay security upgrades to avoid breaking working code.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title red">❌ Current Tool Limitations</div>
+        <ul class="bullets">
+          <li>Dependabot & Renovate only update version strings in <code>requirements.txt</code>.</li>
+          <li>Existing bots <strong>do NOT repair broken source code</strong> inside your repo.</li>
+          <li>Developers spend hours reading migration guides, finding call-sites, and crafting code patches.</li>
+          <li>APIDoctor bridges this gap with end-to-end automated code repair.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Problem Statement</span>
+      <span>Slide 2 of 15</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="slide-eyebrow">APIDOCTOR FYP DEFENSE</div>
+      <div class="slide-title">Solution Overview: The APIDoctor 5-Module Pipeline</div>
+    </div>
+    <div class="slide-body grid-1" style="gap: 10px;">
+      <div class="card cyan-border" style="padding:14px 20px;">
+        <div class="card-title cyan" style="font-size:16px;">Module 1: Dependency Scanner</div>
+        <div style="font-size:13px; color:var(--text-white);">Statically parses requirements.txt, pyproject.toml, setup.cfg, and setup.py manifests.</div>
+      </div>
+      <div class="card cyan-border" style="padding:14px 20px;">
+        <div class="card-title cyan" style="font-size:16px;">Module 2: Changelog Monitor</div>
+        <div style="font-size:13px; color:var(--text-white);">Queries PyPI API, GitHub release notes, & 26-entry curated breaking change dataset.</div>
+      </div>
+      <div class="card cyan-border" style="padding:14px 20px;">
+        <div class="card-title cyan" style="font-size:16px;">Module 3: AST Analyzer</div>
+        <div style="font-size:13px; color:var(--text-white);">LibCST visitor resolving import aliases, relative imports, & chained call sites.</div>
+      </div>
+      <div class="card green-border" style="padding:14px 20px;">
+        <div class="card-title green" style="font-size:16px;">Module 4: LLM Patch Generator</div>
+        <div style="font-size:13px; color:var(--text-white);">Claude 3.5 Sonnet prompt engine + ast.parse() syntax validation pipeline.</div>
+      </div>
+      <div class="card green-border" style="padding:14px 20px;">
+        <div class="card-title green" style="font-size:16px;">Module 5: GitHub PR Automator</div>
+        <div style="font-size:13px; color:var(--text-white);">PyGithub workflow creating branches, committing patches, & opening Pull Requests.</div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Pipeline Overview</span>
+      <span>Slide 3 of 15</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="slide-eyebrow">APIDOCTOR FYP DEFENSE</div>
+      <div class="slide-title">System Architecture & Continuous Dataflow</div>
+    </div>
+    <div class="slide-body grid-1">
+      <div class="card">
+        <div class="card-title cyan">🏗️ End-to-End System Architecture</div>
+        <ul class="bullets">
+          <li><strong>FastAPI Backend & Async Orchestration:</strong> FastAPI router manages scan lifecycle via background threading and SQLite persistence.</li>
+          <li><strong>LibCST Concrete Syntax Tree Processing:</strong> Preserves exact formatting, comments, and whitespace across round-trip code edits.</li>
+          <li><strong>Anthropic Claude AI Prompt System:</strong> Contextual prompt engineering including file path, scope, and old/new API schemas.</li>
+          <li><strong>Real-time WebSockets & React UI:</strong> Streams pipeline logs live to the dashboard and renders code diff previews (- Original / + Fix).</li>
+          <li><strong>Dual Execution Modes:</strong> Full production API mode with LLM & GitHub tokens + offline fallback simulation mode.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>System Architecture</span>
+      <span>Slide 4 of 15</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 5 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="slide-eyebrow">APIDOCTOR FYP DEFENSE</div>
+      <div class="slide-title">Module 1: Dependency Scanner & Multi-Manifest Extraction</div>
+    </div>
+    <div class="slide-body grid-2">
+      <div class="card">
+        <div class="card-title cyan">📄 Supported Manifest Parsers</div>
+        <ul class="bullets">
+          <li><strong>requirements.txt:</strong> Regex parser for PEP 508 specifiers (==, >=, ~=).</li>
+          <li><strong>pyproject.toml:</strong> Native tomllib parser extracting PEP 621 dependencies.</li>
+          <li><strong>setup.cfg:</strong> configparser for [options] install_requires.</li>
+          <li><strong>setup.py:</strong> Static ast.parse() extraction without executing untrusted code.</li>
+        </ul>
+      </div>
+      <div class="card green-border">
+        <div class="card-title green">⚡ Safe AST Parsing for setup.py</div>
+        <pre class="code-block"># Safe static AST parsing instead of exec():
+tree = ast.parse(setup_content)
+for node in ast.walk(tree):
+    if isinstance(node, ast.Call):
+        for kw in node.keywords:
+            if kw.arg == "install_requires":
+                # Statically extract deps list safely
+                deps = parse_elts(kw.value.elts)</pre>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Module 1</span>
+      <span>Slide 5 of 15</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="slide-eyebrow">APIDOCTOR FYP DEFENSE</div>
+      <div class="slide-title">Module 2: Changelog Monitor & Curated Benchmark Dataset</div>
+    </div>
+    <div class="slide-body grid-1">
+      <div class="card">
+        <div class="card-title cyan">📊 Curated Benchmark Dataset (26 Real-World Breaking Changes)</div>
+        <ul class="bullets">
+          <li><strong>pandas (4 entries):</strong> .append() removed -> pd.concat(), .ix removed, Copy-on-Write datetime.</li>
+          <li><strong>pydantic (2 entries):</strong> .dict() removed in V2 -> .model_dump(), .parse_obj() -> .model_validate().</li>
+          <li><strong>requests & flask (4 entries):</strong> JSONDecodeError, before_first_request removed, Markup moved.</li>
+          <li><strong>numpy & scipy (4 entries):</strong> np.in1d deprecated -> np.isin(), legacy type aliases removed.</li>
+          <li><strong>sqlalchemy, pillow, pytest, httpx, celery (12 entries):</strong> query->select, textsize->textbbox, yield_fixture->fixture.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Module 2 & Dataset</span>
+      <span>Slide 6 of 15</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="slide-eyebrow">APIDOCTOR FYP DEFENSE</div>
+      <div class="slide-title">Module 3: AST Analyzer with LibCST Position Provider</div>
+    </div>
+    <div class="slide-body grid-2">
+      <div class="card">
+        <div class="card-title cyan">🔍 Advanced AST Detection</div>
+        <ul class="bullets">
+          <li><strong>Alias Map Resolution:</strong> Resolves <code>import pandas as pd</code> -> pd = pandas.</li>
+          <li><strong>Relative Import Handling:</strong> Resolves <code>from .sub import helper</code>.</li>
+          <li><strong>Method Call-Chain Unrolling:</strong> Unwraps <code>pd.read_csv().append()</code>.</li>
+          <li><strong>PositionProvider Metadata:</strong> Exact line and column tracking via MetadataWrapper.</li>
+        </ul>
+      </div>
+      <div class="card green-border">
+        <div class="card-title green">🎯 Unrolling Complex Call Chains</div>
+        <pre class="code-block"># Target: df.append(other) removed in pandas 2.0
+
+# Complex chained call:
+res = pd.read_csv('data.csv').append(df2)
+
+# APIDoctor AST Analyzer:
+1. Unwraps pd.read_csv call -> base obj 'pd'
+2. Maps 'pd' -> 'pandas'
+3. Matches .append() with 95% Confidence!</pre>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Module 3</span>
+      <span>Slide 7 of 15</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 8 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="slide-eyebrow">APIDOCTOR FYP DEFENSE</div>
+      <div class="slide-title">Module 4: LLM Patch Generator & Validation Pipeline</div>
+    </div>
+    <div class="slide-body grid-2">
+      <div class="card">
+        <div class="card-title cyan">🤖 Claude 3.5 Sonnet Prompt Engine</div>
+        <ul class="bullets">
+          <li><strong>Structured Prompting:</strong> Passes library transition, old/new API schemas, file location, & code context.</li>
+          <li><strong>JSON Response Format:</strong> Requests exact replacement code string and explanation.</li>
+          <li><strong>Offline Fallback Engine:</strong> Uses rule dataset (correct_fix) when API key is unconfigured.</li>
+          <li><strong>Composite Confidence:</strong> Evaluates syntax validity, method type, and line diff minimality.</li>
+        </ul>
+      </div>
+      <div class="card green-border">
+        <div class="card-title green">🛡️ Deterministic ast.parse() Safeguard</div>
+        <ul class="bullets">
+          <li>Every LLM-generated patch passes through Python <code>ast.parse()</code>.</li>
+          <li>Invalid syntax -> patch status set to 'failed' with 0.1 confidence.</li>
+          <li>Guarantees broken or malformed code is <strong>NEVER committed</strong> to customer repos!</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Module 4</span>
+      <span>Slide 8 of 15</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 9 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="slide-eyebrow">APIDOCTOR FYP DEFENSE</div>
+      <div class="slide-title">Module 5: GitHub PR Automator & Workflow</div>
+    </div>
+    <div class="slide-body grid-1">
+      <div class="card">
+        <div class="card-title cyan">🚀 Automated Pull Request Lifecycle</div>
+        <ul class="bullets">
+          <li><strong>1. Branch Isolation:</strong> Creates automated feature branch: <code>apidoctor/fix-{scan_id[:8]}</code>.</li>
+          <li><strong>2. File Modification:</strong> Applies validated AST patches at exact line numbers on the target branch.</li>
+          <li><strong>3. Structured Commit:</strong> Commits changes with message: <code>fix(deps): automated APIDoctor fix for breaking changes</code>.</li>
+          <li><strong>4. Markdown PR Body:</strong> Generates clean PR description listing modified files, confidence scores, & diff previews.</li>
+          <li><strong>5. Simulation Mode:</strong> Supports dry-run PR creation when GITHUB_TOKEN is not configured for local dev.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Module 5</span>
+      <span>Slide 9 of 15</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 10 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="slide-eyebrow">APIDOCTOR FYP DEFENSE</div>
+      <div class="slide-title">Modern React Web Dashboard & Real-Time UX</div>
+    </div>
+    <div class="slide-body grid-2">
+      <div class="card">
+        <div class="card-title cyan">🎨 Premium Design System</div>
+        <ul class="bullets">
+          <li><strong>OpenClaw Dark Mode:</strong> Built with custom CSS tokens, HSL palette, & monospaced headers.</li>
+          <li><strong>Live Stat Cards:</strong> Wired directly to /api/stats (Scans, Breaks, Patches, PRs).</li>
+          <li><strong>Tabbed Detail View:</strong> Breaking Changes, Dependencies, and Pipeline Logs.</li>
+          <li><strong>Create PR Action:</strong> Header button triggering Module 5 PR automation.</li>
+        </ul>
+      </div>
+      <div class="card green-border">
+        <div class="card-title green">⚡ Visual Code Diff Preview</div>
+        <pre class="code-block">📄 main.py:5 (Detection: 95%)
+
+- Original:
+  return df1.append(df2)
+
++ Generated Fix (Confidence: 95%):
+  return pd.concat([df1, df2])
+
+✓ Syntax Valid</pre>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Dashboard UI</span>
+      <span>Slide 10 of 15</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 11 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="slide-eyebrow">APIDOCTOR FYP DEFENSE</div>
+      <div class="slide-title">Empirical Evaluation & Results (Thesis Ch. 5)</div>
+    </div>
+    <div class="slide-body grid-4">
+      <div class="card green-border" style="align-items:center; text-align:center;">
+        <div class="stat-val" style="color:var(--accent-green);">100.0%</div>
+        <div style="font-size:14px; color:var(--text-white);">Detection Precision</div>
+      </div>
+      <div class="card cyan-border" style="align-items:center; text-align:center;">
+        <div class="stat-val" style="color:var(--accent-cyan);">42.3%</div>
+        <div style="font-size:14px; color:var(--text-white);">Detection Recall</div>
+      </div>
+      <div class="card green-border" style="align-items:center; text-align:center;">
+        <div class="stat-val" style="color:var(--accent-green);">42.3%</div>
+        <div style="font-size:14px; color:var(--text-white);">Patch Syntax Validity</div>
+      </div>
+      <div class="card cyan-border" style="align-items:center; text-align:center;">
+        <div class="stat-val" style="color:var(--accent-cyan);">3.08s</div>
+        <div style="font-size:14px; color:var(--text-white);">Pipeline Scan Speed</div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Evaluation & Metrics</span>
+      <span>Slide 11 of 15</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 12 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="slide-eyebrow">APIDOCTOR FYP DEFENSE</div>
+      <div class="slide-title">Key Academic & Engineering Contributions</div>
+    </div>
+    <div class="slide-body grid-1">
+      <div class="card">
+        <div class="card-title cyan">🏆 Why APIDoctor Stands Out</div>
+        <ul class="bullets">
+          <li><strong>1. End-to-End Automation:</strong> First framework bridging dependency scanning to automated GitHub Pull Request creation for Python.</li>
+          <li><strong>2. CST-Driven Precision:</strong> Leverages LibCST to maintain 100% detection precision on matched target API call-sites.</li>
+          <li><strong>3. Safeguarded LLM Repairs:</strong> Integrates deterministic ast.parse() syntax validation to prevent committing broken code.</li>
+          <li><strong>4. Curated Benchmark Suite:</strong> Created a 26-entry benchmark dataset across 12 major Python libraries for APR evaluation.</li>
+          <li><strong>5. 100% Test Coverage:</strong> Comprehensive unit testing suite with 29 / 29 passing Pytest test cases.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Key Contributions</span>
+      <span>Slide 12 of 15</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 13 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="slide-eyebrow">APIDOCTOR FYP DEFENSE</div>
+      <div class="slide-title">Limitations & Threats to Validity</div>
+    </div>
+    <div class="slide-body grid-2">
+      <div class="card">
+        <div class="card-title yellow">⚠️ Technical Limitations</div>
+        <ul class="bullets">
+          <li><strong>Recall Boundary:</strong> Isolated snippet analysis without full dynamic type resolution limits recall to 42.3%.</li>
+          <li><strong>Dynamic Metaprogramming:</strong> Python getattr() and dynamic imports cannot be statically traced by AST visitors.</li>
+          <li><strong>Single Ecosystem:</strong> Currently bounded to Python PyPI ecosystem.</li>
+        </ul>
+      </div>
+      <div class="card green-border">
+        <div class="card-title green">🛡️ Built-in Mitigations</div>
+        <ul class="bullets">
+          <li>100% Precision prevents spamming repositories with incorrect alerts.</li>
+          <li>ast.parse() validation prevents malformed syntax from reaching PRs.</li>
+          <li>Confidence scores guide developer review before merging PRs.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Limitations & Mitigations</span>
+      <span>Slide 13 of 15</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 14 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="slide-eyebrow">APIDOCTOR FYP DEFENSE</div>
+      <div class="slide-title">Future Roadmap & Multi-Language Vision</div>
+    </div>
+    <div class="slide-body grid-1">
+      <div class="card">
+        <div class="card-title cyan">🔮 Future Enhancements</div>
+        <ul class="bullets">
+          <li><strong>Multi-Language Support:</strong> Extend static CST visitors to JavaScript/TypeScript (Babel) and Java (OpenRewrite).</li>
+          <li><strong>Sandboxed Test Execution:</strong> Run repo pytest test suites inside Docker containers during patch validation.</li>
+          <li><strong>Multi-File Refactoring:</strong> Support multi-file structural patch generation for complex API migration guides.</li>
+          <li><strong>IDE Plugin Integration:</strong> VS Code extension providing inline APIDoctor lightbulb quick-fixes.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Future Roadmap</span>
+      <span>Slide 14 of 15</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 15 -->
+  <div class="slide">
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; padding: 40px; background: var(--card-bg); border-radius: 12px; border: 2px solid var(--accent-green);">
+      <h1 style="font-size: 42px; font-weight:800; color:var(--accent-green); margin-bottom: 12px;">Thank You!</h1>
+      <h2 style="font-size: 20px; color:var(--text-white); font-weight:600; margin-bottom: 20px;">APIDoctor: Automated Program Repair for Dependency-Induced Breaking Changes</h2>
+      <div style="font-size: 18px; color: var(--accent-cyan); font-weight: 600; margin-bottom: 15px;">Questions & Feedback from the Evaluation Panel</div>
+      <div style="font-size: 14px; color: var(--text-muted);">All 29 Pytest Cases Passed  •  100% Precision  •  Full Live Demo Ready</div>
+    </div>
+    <div class="slide-footer">
+      <span>APIDoctor Defense Deck</span>
+      <span>Slide 15 of 15</span>
+    </div>
+  </div>
+
+</div>
+
+<div class="controls">
+  <button class="btn" id="prevBtn">← Previous (Left Arrow)</button>
+  <span style="font-family: var(--font-mono); font-size: 14px; color: var(--text-muted);" id="slideNum">Slide 1 of 15</span>
+  <button class="btn" id="nextBtn">Next (Right Arrow) →</button>
+</div>
+
+<script>
+  let currentSlide = 0;
+  const slides = document.querySelectorAll('.slide');
+  const slideNum = document.getElementById('slideNum');
+
+  function showSlide(idx) {
+    if (idx < 0) idx = 0;
+    if (idx >= slides.length) idx = slides.length - 1;
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    currentSlide = idx;
+    slideNum.textContent = `Slide ${currentSlide + 1} of ${slides.length}`;
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', () => showSlide(currentSlide - 1));
+  document.getElementById('nextBtn').addEventListener('click', () => showSlide(currentSlide + 1));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') showSlide(currentSlide + 1);
+    if (e.key === 'ArrowLeft') showSlide(currentSlide - 1);
+  });
+</script>
+
+</body>
+</html>

@@ -1,17 +1,23 @@
 import json
+import os
 import re
 import logging
+from pathlib import Path
 from typing import Dict, List, Any, Optional
 from packaging.version import Version, InvalidVersion
 import httpx
 
 logger = logging.getLogger(__name__)
 
+# Resolve project root (two levels up from this file: modules/ → backend/ → project root)
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+_DEFAULT_DATASET_PATH = str(_PROJECT_ROOT / "dataset" / "breaking_changes.json")
+
 # Known breaking changes dataset — loaded once and used for matching
 _DATASET_CACHE: Optional[List[Dict]] = None
 
 
-def _load_dataset(dataset_path: str = "dataset/breaking_changes.json") -> List[Dict]:
+def _load_dataset(dataset_path: str = _DEFAULT_DATASET_PATH) -> List[Dict]:
     """Load the curated breaking changes dataset."""
     global _DATASET_CACHE
     if _DATASET_CACHE is not None:
@@ -43,7 +49,7 @@ class ChangelogMonitor:
         "|".join(BREAKING_KEYWORDS), re.IGNORECASE
     )
 
-    def __init__(self, dataset_path: str = "dataset/breaking_changes.json"):
+    def __init__(self, dataset_path: str = _DEFAULT_DATASET_PATH):
         self.dataset = _load_dataset(dataset_path)
         self._client = httpx.Client(timeout=15.0, follow_redirects=True)
 
@@ -141,39 +147,88 @@ class ChangelogMonitor:
                 })
         return matches
 
+    def fetch_github_changelog(self, repo_url: str) -> str:
+        """Attempt to fetch release notes or CHANGELOG content from GitHub."""
+        if not repo_url or "github.com" not in repo_url:
+            return ""
+        
+        # Parse owner and repo name
+        match = re.search(r"github\.com/([^/]+)/([^/.]+)", repo_url)
+        if not match:
+            return ""
+        owner, repo = match.group(1), match.group(2)
+
+        # 1. Try GitHub Releases API
+        releases_url = f"https://api.github.com/repos/{owner}/{repo}/releases"
+        try:
+            resp = self._client.get(releases_url, headers={"User-Agent": "APIDoctor"})
+            if resp.status_code == 200:
+                releases_data = resp.json()
+                body_parts = []
+                for rel in releases_data:
+                    tag = rel.get("tag_name", "")
+                    body = rel.get("body", "")
+                    if body:
+                        body_parts.append(f"Release {tag}:\n{body}")
+                if body_parts:
+                    return "\n\n".join(body_parts)
+        except Exception:
+            pass
+
+        # 2. Fallback: try raw CHANGELOG.md / CHANGES.rst
+        for branch in ["main", "master"]:
+            for filename in ["CHANGELOG.md", "CHANGES.md", "CHANGELOG.rst", "CHANGES.rst"]:
+                raw_url = f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{filename}"
+                try:
+                    resp = self._client.get(raw_url)
+                    if resp.status_code == 200 and resp.text:
+                        return resp.text
+                except Exception:
+                    pass
+        return ""
+
     def detect_from_changelog(self, pypi_data: Dict, pinned_version: str) -> List[Dict[str, Any]]:
-        """Parse PyPI release notes for breaking-change keywords.
+        """Parse PyPI release notes and GitHub changelogs for breaking-change keywords.
 
         This is a heuristic fallback when the curated dataset has no match.
-        We scan the description of each release between pinned and latest.
         """
-        releases = pypi_data.get("releases", {})
         latest = self.get_latest_version(pypi_data)
         if not latest:
             return []
 
         detected = []
-        for ver_str, files in releases.items():
-            try:
-                v = Version(ver_str)
-                if v <= Version(pinned_version) or v > Version(latest):
-                    continue
-            except InvalidVersion:
-                continue
 
-            # Check the description field in the first file metadata
-            # PyPI doesn't actually provide per-release changelogs nicely,
-            # so this is best-effort from the global description.
-            # In practice the curated dataset is the main source.
+        # Try fetching real GitHub changelog/releases first
+        repo_url = self.get_repo_url(pypi_data)
+        changelog_text = self.fetch_github_changelog(repo_url) if repo_url else ""
 
-        # Fallback: scan the global package description for keywords
+        if changelog_text:
+            lines = changelog_text.splitlines()
+            matched_lines = []
+            for line in lines:
+                if self.BREAKING_RE.search(line):
+                    matched_lines.append(line.strip())
+            if matched_lines:
+                desc = "Keywords matched in changelog:\n" + "\n".join(matched_lines[:5])
+                detected.append({
+                    "change_type": "behavior_changed",
+                    "description": desc,
+                    "old_api": "unknown",
+                    "new_api": "unknown",
+                    "old_version": pinned_version,
+                    "new_version": latest,
+                    "severity": "breaking",
+                    "changelog_url": repo_url or pypi_data.get("info", {}).get("package_url", ""),
+                    "is_from_dataset": False,
+                })
+                return detected
+
+        # Fallback: scan global PyPI package description for keywords
         description = pypi_data.get("info", {}).get("description", "")
         if description and self.BREAKING_RE.search(description):
-            # We found keywords but can't pinpoint the exact change —
-            # flag it generically so the AST analyzer can still look.
             detected.append({
                 "change_type": "unknown",
-                "description": f"Possible breaking changes detected in package description (keywords matched).",
+                "description": "Possible breaking changes detected in package description (keywords matched).",
                 "old_api": "unknown",
                 "new_api": "unknown",
                 "old_version": pinned_version,

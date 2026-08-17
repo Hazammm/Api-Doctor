@@ -1,12 +1,8 @@
-import uuid
 from datetime import datetime, timezone
 from sqlalchemy import Column, String, Integer, Float, Boolean, Text, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
 from backend.database import Base
-
-
-def generate_uuid():
-    return str(uuid.uuid4())
+from backend.models.utils import generate_uuid
 
 
 class Patch(Base):

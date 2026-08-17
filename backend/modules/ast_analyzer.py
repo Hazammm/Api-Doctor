@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Dict, List, Any, Optional, Set, Tuple
 
 import libcst as cst
-from libcst.metadata import MetadataWrapper
+from libcst.metadata import MetadataWrapper, PositionProvider
 
 logger = logging.getLogger(__name__)
 
@@ -28,13 +28,19 @@ class ImportCollector(cst.CSTVisitor):
         self.from_imports: Dict[str, str] = {}     # local name → module.name
 
     def visit_ImportFrom(self, node: cst.ImportFrom) -> None:
-        """Handle `from X import Y [as Z]`."""
+        """Handle `from X import Y [as Z]`, including relative imports."""
         if isinstance(node.names, cst.ImportStar):
             return
+
+        relative_prefix = ""
+        if node.relative:
+            relative_prefix = "." * len(node.relative)
 
         module_name = ""
         if node.module:
             module_name = self._dotted_name(node.module)
+
+        full_module = relative_prefix + module_name
 
         for alias in node.names:
             imported_name = alias.name.value if isinstance(alias.name, cst.Name) else ""
@@ -44,7 +50,7 @@ class ImportCollector(cst.CSTVisitor):
                 if isinstance(asname_node, cst.Name):
                     local_name = asname_node.value
 
-            fqn = f"{module_name}.{imported_name}" if module_name else imported_name
+            fqn = f"{full_module}.{imported_name}" if full_module else imported_name
             self.alias_map[local_name] = fqn
             self.from_imports[local_name] = fqn
 
@@ -90,17 +96,19 @@ class UsageDetector(cst.CSTVisitor):
     this visitor finds matching call-sites and attribute accesses.
     """
 
-    METADATA_DEPENDENCIES = ()
+    METADATA_DEPENDENCIES = (PositionProvider,)
 
     def __init__(
         self,
         alias_map: Dict[str, str],
         breaking_changes: List[Dict[str, Any]],
         source_lines: List[str],
+        module: cst.Module,
     ):
         self.alias_map = alias_map
         self.breaking_changes = breaking_changes
         self.source_lines = source_lines
+        self._module = module
         self.matches: List[Dict[str, Any]] = []
 
         # Pre-compute what we're looking for
@@ -203,11 +211,15 @@ class UsageDetector(cst.CSTVisitor):
             })
 
     def _resolve_name(self, node) -> str:
-        """Resolve a node to its local name string."""
+        """Resolve a node to its local name string, unwrapping call-chains and subscripts."""
         if isinstance(node, cst.Name):
             return node.value
         if isinstance(node, cst.Attribute):
             return f"{self._resolve_name(node.value)}.{node.attr.value}"
+        if isinstance(node, cst.Call):
+            return self._resolve_name(node.func)
+        if isinstance(node, cst.Subscript):
+            return self._resolve_name(node.value)
         return ""
 
     def _compute_confidence(self, obj_name: str, library: str) -> Tuple[float, str]:
@@ -218,13 +230,14 @@ class UsageDetector(cst.CSTVisitor):
         if not library:
             return 0.5, "unknown_library"
 
-        # Check direct alias match: e.g., obj_name='pd' → alias_map['pd']='pandas'
-        resolved = self.alias_map.get(obj_name, "")
-        if resolved.startswith(library) or resolved == library:
+        # Check direct alias match: e.g., obj_name='pd' or 'pd.read_csv' → alias_map['pd']='pandas'
+        base_obj = obj_name.split(".")[0] if obj_name else ""
+        resolved = self.alias_map.get(obj_name, "") or self.alias_map.get(base_obj, "")
+        if resolved and (resolved.startswith(library) or resolved == library):
             return 0.95, "alias_match"
 
         # Check if the object name is the library name directly
-        if obj_name.lower() == library.lower():
+        if obj_name.lower() == library.lower() or base_obj.lower() == library.lower():
             return 0.95, "direct_match"
 
         # Check common aliases
@@ -246,37 +259,30 @@ class UsageDetector(cst.CSTVisitor):
         return 0.4, "name_only_match"
 
     def _get_position(self, node) -> Optional[Tuple[int, int]]:
-        """Get (line, column) from a CST node's position."""
+        """Get (line, column) from a CST node's position via metadata."""
+        # Use libcst's PositionProvider metadata (set via MetadataWrapper)
         try:
-            wrapper = node
-            # libcst nodes in a parsed tree have a code range via the wrapper
-            # We use a different approach: count newlines in the code before this node
-            # Actually, libcst tracks position via code ranges when using parse_module
-            pos = node
-            # Walk up to find position info
-            if hasattr(node, '_metadata'):
-                pass
-            # Fallback: use the node's string representation to find it in source
-            code_str = cst.parse_module("").code_for_node(node) if False else None
-        except Exception:
+            pos = self.get_metadata(PositionProvider, node)
+            return (pos.start.line, pos.start.column)
+        except (KeyError, AttributeError):
             pass
 
-        # Simple fallback: search for the code snippet in source lines
+        # Fallback: search for the code snippet in source lines
         try:
             node_code = self._node_to_code(node)
             if node_code:
+                search_str = node_code[:30]
                 for i, line in enumerate(self.source_lines):
-                    if node_code[:30] in line:
-                        return (i + 1, line.index(node_code[:30]))
-        except Exception:
+                    if search_str in line:
+                        return (i + 1, line.index(search_str))
+        except (ValueError, Exception):
             pass
         return None
 
     def _node_to_code(self, node) -> str:
-        """Convert a CST node back to source code."""
+        """Convert a CST node back to source code using the original module."""
         try:
-            module = cst.parse_module("")
-            return module.code_for_node(node)
+            return self._module.code_for_node(node)
         except Exception:
             return ""
 
@@ -348,7 +354,7 @@ class ASTAnalyzer:
 
         # Step 1: Collect imports
         import_collector = ImportCollector()
-        tree.walk(import_collector)
+        tree.visit(import_collector)
 
         # Check if any import is relevant to our breaking changes
         relevant_libs = {bc.get("_library", "") for bc in breaking_changes}
@@ -364,9 +370,15 @@ class ASTAnalyzer:
         if not has_relevant_import and relevant_libs - {""}:
             return []
 
-        # Step 2: Detect usages
-        detector = UsageDetector(import_collector.alias_map, breaking_changes, source_lines)
-        tree.walk(detector)
+        # Step 2: Detect usages (use MetadataWrapper for position tracking)
+        try:
+            wrapper = MetadataWrapper(tree)
+            detector = UsageDetector(import_collector.alias_map, breaking_changes, source_lines, tree)
+            wrapper.visit(detector)
+        except Exception as exc:
+            logger.debug("Metadata wrapper failed for %s: %s, falling back", file_path, exc)
+            detector = UsageDetector(import_collector.alias_map, breaking_changes, source_lines, tree)
+            tree.visit(detector)
 
         # Fill in file paths (relative to repo)
         rel_path = str(file_path.relative_to(repo_dir)).replace("\\", "/")

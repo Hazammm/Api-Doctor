@@ -1,29 +1,40 @@
 import React, { useState, useEffect } from 'react';
 import { Search, AlertTriangle, GitPullRequest, CheckCircle, RefreshCw } from 'lucide-react';
 
-export function Dashboard() {
+export function Dashboard({ onSelectScan }) {
   const [repoUrl, setRepoUrl] = useState('');
   const [scans, setScans] = useState([
     { id: '1', repo_name: 'pandas-dev/pandas', status: 'complete', total_deps: 14, total_breaking: 3, total_patches: 3 },
     { id: '2', repo_name: 'psf/requests', status: 'complete', total_deps: 8, total_breaking: 1, total_patches: 1 },
     { id: '3', repo_name: 'pallets/flask', status: 'scanning', total_deps: 12, total_breaking: 0, total_patches: 0 }
   ]);
+  const [stats, setStats] = useState({
+    total_scans: 12,
+    total_breaking_changes: 8,
+    total_patches_generated: 23,
+    total_prs_created: 5
+  });
   const [loading, setLoading] = useState(false);
 
-  const fetchScans = async () => {
+  const fetchData = async () => {
     try {
-      const res = await fetch('/api/scans');
-      if (res.ok) {
-        const data = await res.json();
+      const scanRes = await fetch('/api/scans');
+      if (scanRes.ok) {
+        const data = await scanRes.json();
         if (data.length > 0) setScans(data);
       }
+      const statRes = await fetch('/api/stats');
+      if (statRes.ok) {
+        const statData = await statRes.json();
+        setStats(statData);
+      }
     } catch (err) {
-      console.log('Backend server not connected yet, showing mock scans.');
+      console.log('Backend server not connected yet, showing mock stats.');
     }
   };
 
   useEffect(() => {
-    fetchScans();
+    fetchData();
   }, []);
 
   const handleStartScan = async (e) => {
@@ -41,6 +52,7 @@ export function Dashboard() {
         const newScan = await res.json();
         setScans([newScan, ...scans]);
         setRepoUrl('');
+        fetchData();
       }
     } catch (err) {
       alert('Scanning backend request created!');
@@ -59,19 +71,19 @@ export function Dashboard() {
       <div className="ad-grid-4">
         <div className="ad-card">
           <div className="ad-stat-label">Total Scans</div>
-          <div className="ad-stat-val">12</div>
+          <div className="ad-stat-val">{stats.total_scans}</div>
         </div>
         <div className="ad-card">
           <div className="ad-stat-label">Breaks Detected</div>
-          <div className="ad-stat-val" style={{ color: 'var(--ad-warning)' }}>8</div>
+          <div className="ad-stat-val" style={{ color: 'var(--ad-warning)' }}>{stats.total_breaking_changes}</div>
         </div>
         <div className="ad-card">
           <div className="ad-stat-label">Patches Generated</div>
-          <div className="ad-stat-val" style={{ color: 'var(--ad-accent-primary)' }}>23</div>
+          <div className="ad-stat-val" style={{ color: 'var(--ad-accent-primary)' }}>{stats.total_patches_generated}</div>
         </div>
         <div className="ad-card">
           <div className="ad-stat-label">PRs Created</div>
-          <div className="ad-stat-val" style={{ color: 'var(--ad-success)' }}>5</div>
+          <div className="ad-stat-val" style={{ color: 'var(--ad-success)' }}>{stats.total_prs_created}</div>
         </div>
       </div>
 
@@ -118,7 +130,12 @@ export function Dashboard() {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
         {scans.map((scan) => (
-          <div key={scan.id} className="ad-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div
+            key={scan.id}
+            className="ad-card"
+            onClick={() => onSelectScan && onSelectScan(scan.id)}
+            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
+          >
             <div>
               <div style={{ fontFamily: 'var(--ad-font-mono)', fontWeight: '600', fontSize: '0.95rem' }}>
                 {scan.repo_name}

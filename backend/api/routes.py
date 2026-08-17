@@ -1,7 +1,8 @@
+import asyncio
 import threading
 import logging
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 
@@ -14,6 +15,8 @@ from backend.models.patch import Patch
 from backend.models.pull_request import PullRequest
 from backend.models.pipeline_log import PipelineLog
 from backend.modules.pipeline import PipelineOrchestrator
+from backend.modules.pr_automator import PRAutomator
+from backend.modules.evaluation import EvaluationEngine
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api")
@@ -23,6 +26,16 @@ router = APIRouter(prefix="/api")
 
 class ScanCreateRequest(BaseModel):
     repo_url: str
+
+
+class PullRequestResponse(BaseModel):
+    id: str
+    scan_id: str
+    pr_number: int
+    pr_url: str
+    branch_name: str
+    title: str
+    status: str
 
 
 class ScanResponse(BaseModel):
@@ -287,6 +300,80 @@ def get_scan_logs(scan_id: str, db: Session = Depends(get_db)):
         )
         for log in logs
     ]
+
+
+@router.websocket("/ws/scans/{scan_id}")
+async def websocket_scan_logs(websocket: WebSocket, scan_id: str):
+    """Stream pipeline logs over WebSocket in real-time."""
+    await websocket.accept()
+    last_sent_id = 0
+    try:
+        while True:
+            db = SessionLocal()
+            try:
+                logs = db.query(PipelineLog).filter(
+                    PipelineLog.scan_id == scan_id,
+                    PipelineLog.id > last_sent_id
+                ).order_by(PipelineLog.timestamp).all()
+
+                for log in logs:
+                    last_sent_id = log.id
+                    await websocket.send_json({
+                        "id": log.id,
+                        "stage": log.stage,
+                        "level": log.level,
+                        "message": log.message,
+                        "timestamp": str(log.timestamp),
+                    })
+
+                scan = db.query(Scan).filter(Scan.id == scan_id).first()
+                if scan and scan.status in ("complete", "error"):
+                    await websocket.send_json({"event": "finished", "status": scan.status})
+                    break
+            finally:
+                db.close()
+            await asyncio.sleep(1.0)
+    except WebSocketDisconnect:
+        logger.info("WebSocket disconnected for scan %s", scan_id)
+    except Exception as exc:
+        logger.warning("WebSocket error for scan %s: %s", scan_id, exc)
+
+
+
+@router.post("/scans/{scan_id}/create-pr", response_model=PullRequestResponse)
+def create_pr_endpoint(scan_id: str, db: Session = Depends(get_db)):
+    """Trigger GitHub PR creation for valid scan patches."""
+    scan = db.query(Scan).filter(Scan.id == scan_id).first()
+    if not scan:
+        raise HTTPException(status_code=404, detail="Scan not found")
+
+    automator = PRAutomator()
+    try:
+        pr_record = automator.create_pull_request(db, scan_id)
+        return PullRequestResponse(
+            id=pr_record.id,
+            scan_id=pr_record.scan_id,
+            pr_number=pr_record.pr_number,
+            pr_url=pr_record.pr_url,
+            branch_name=pr_record.branch_name,
+            title=pr_record.title,
+            status=pr_record.status,
+        )
+    except Exception as exc:
+        logger.exception("Failed to create PR for scan %s", scan_id)
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@router.get("/evaluation")
+def get_evaluation_metrics():
+    """Run benchmark evaluation and return summary metrics."""
+    try:
+        engine = EvaluationEngine()
+        metrics = engine.run_benchmark()
+        return metrics
+    except Exception as exc:
+        logger.exception("Failed to run evaluation benchmark")
+        raise HTTPException(status_code=500, detail=str(exc))
 
 
 # ── Helpers ────────────────────────────────────────────────────────

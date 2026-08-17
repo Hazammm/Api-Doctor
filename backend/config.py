@@ -1,4 +1,3 @@
-import os
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
@@ -7,9 +6,9 @@ class Settings(BaseSettings):
     APP_PORT: int = 8000
     LOG_LEVEL: str = "INFO"
 
-    # External APIs
-    GITHUB_TOKEN: str = os.getenv("GITHUB_TOKEN", "")
-    CLAUDE_API_KEY: str = os.getenv("CLAUDE_API_KEY", "")
+    # External APIs (loaded from .env or environment variables by Pydantic)
+    GITHUB_TOKEN: str = ""
+    CLAUDE_API_KEY: str = ""
     CLAUDE_MODEL: str = "claude-3-5-sonnet-20241022"
 
     # Database
@@ -21,3 +20,4 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
 settings = Settings()
+

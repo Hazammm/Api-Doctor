@@ -13,16 +13,18 @@ from backend.models.scan import Scan
 from backend.models.dependency import Dependency
 from backend.models.breaking_change import BreakingChange
 from backend.models.affected_location import AffectedLocation
+from backend.models.patch import Patch
 from backend.models.pipeline_log import PipelineLog
 from backend.modules.dependency_scanner import DependencyScanner
 from backend.modules.changelog_monitor import ChangelogMonitor
 from backend.modules.ast_analyzer import ASTAnalyzer
+from backend.modules.patch_generator import PatchGenerator
 
 logger = logging.getLogger(__name__)
 
 
 class PipelineOrchestrator:
-    """Orchestrates the full scan pipeline: Modules 1 → 2 → 3.
+    """Orchestrates the full scan pipeline: Modules 1 → 2 → 3 → 4.
 
     Each stage updates the Scan record and emits PipelineLog entries.
     Designed to run as a background task.
@@ -250,10 +252,69 @@ class PipelineOrchestrator:
         self._log("ast_analyzer", f"Stage complete. {total_locations} affected location(s) found.")
         return matches
 
+    def _run_module_4(self):
+        """Stage 4: Patch Generator."""
+        self._update_status("patching", "patch_generator")
+        self._log("patch_generator", "Generating code patches for affected locations...")
+
+        generator = PatchGenerator()
+        locations = self.db.query(AffectedLocation).join(BreakingChange).join(Dependency).filter(
+            Dependency.scan_id == self.scan_id
+        ).all()
+
+        if not locations:
+            self._log("patch_generator", "No affected locations to patch. Skipping.")
+            return []
+
+        total_patches = 0
+        total_valid = 0
+
+        for loc in locations:
+            bc = self.db.query(BreakingChange).filter(BreakingChange.id == loc.breaking_change_id).first()
+            if not bc:
+                continue
+
+            location_data = {
+                "file_path": loc.file_path,
+                "line_number": loc.line_number,
+                "code_snippet": loc.code_snippet,
+                "enclosing_function": loc.enclosing_function,
+            }
+
+            bc_data = {
+                "old_api": bc.old_api,
+                "new_api": bc.new_api,
+                "description": bc.description,
+                "old_version": bc.old_version,
+                "new_version": bc.new_version,
+            }
+
+            patch_result = generator.generate_patch(location_data, bc_data)
+
+            patch_rec = Patch(
+                location_id=loc.id,
+                original_code=patch_result["original_code"],
+                patched_code=patch_result["patched_code"],
+                explanation=patch_result["explanation"],
+                confidence_score=patch_result["confidence_score"],
+                syntax_valid=patch_result["syntax_valid"],
+                status=patch_result["status"],
+            )
+            self.db.add(patch_rec)
+            total_patches += 1
+            if patch_result["syntax_valid"]:
+                total_valid += 1
+
+        self.scan.total_patches = total_patches
+        self.scan.total_valid_patches = total_valid
+        self.db.commit()
+
+        self._log("patch_generator", f"Stage complete. {total_patches} patch(es) generated ({total_valid} valid syntax).")
+
     # ── Main run ───────────────────────────────────────────────────
 
     def run(self):
-        """Execute the full pipeline: clone → Module 1 → 2 → 3."""
+        """Execute the full pipeline: clone → Module 1 → 2 → 3 → 4."""
         self.scan = self.db.query(Scan).filter(Scan.id == self.scan_id).first()
         if not self.scan:
             logger.error("Scan %s not found", self.scan_id)
@@ -275,12 +336,17 @@ class PipelineOrchestrator:
             # Stage 3: AST Analyzer
             matches = self._run_module_3(self.clone_dir, enriched)
 
+            # Stage 4: Patch Generator
+            self._run_module_4()
+
             # Mark as complete
             self.scan.status = "complete"
             self.scan.current_stage = None
             self.scan.completed_at = datetime.now(timezone.utc)
             if self.scan.started_at:
-                delta = self.scan.completed_at - self.scan.started_at
+                start_dt = self.scan.started_at.replace(tzinfo=None) if hasattr(self.scan.started_at, 'replace') and self.scan.started_at.tzinfo else self.scan.started_at
+                end_dt = self.scan.completed_at.replace(tzinfo=None) if hasattr(self.scan.completed_at, 'replace') and self.scan.completed_at.tzinfo else self.scan.completed_at
+                delta = end_dt - start_dt
                 self.scan.duration_seconds = delta.total_seconds()
 
             self.db.commit()
@@ -296,3 +362,4 @@ class PipelineOrchestrator:
 
         finally:
             self._cleanup()
+

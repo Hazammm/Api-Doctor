@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { Topbar } from './components/Topbar';
 import { Landing } from './pages/Landing';
 import { Dashboard } from './pages/Dashboard';
+import { ScanDetail } from './pages/ScanDetail';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('landing');
+  const [selectedScanId, setSelectedScanId] = useState(null);
   const [theme, setTheme] = useState('dark');
 
   useEffect(() => {
@@ -13,6 +15,11 @@ export default function App() {
 
   const toggleTheme = () => {
     setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+  };
+
+  const handleSelectScan = (id) => {
+    setSelectedScanId(id);
+    setActiveTab('detail');
   };
 
   return (
@@ -24,12 +31,17 @@ export default function App() {
         toggleTheme={toggleTheme}
       />
       <main>
-        {activeTab === 'landing' ? (
+        {activeTab === 'landing' && (
           <Landing onGoToDashboard={() => setActiveTab('dashboard')} />
-        ) : (
-          <Dashboard />
+        )}
+        {activeTab === 'dashboard' && (
+          <Dashboard onSelectScan={handleSelectScan} />
+        )}
+        {activeTab === 'detail' && selectedScanId && (
+          <ScanDetail scanId={selectedScanId} onBack={() => setActiveTab('dashboard')} />
         )}
       </main>
     </div>
   );
 }
+
