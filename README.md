@@ -37,7 +37,7 @@ When software libraries update and introduce breaking API changes (such as depre
 |                                                                                         |
 |   +--------------------+    +--------------------+    +-----------------------------+   |
 |   |      Module 1      |--->|      Module 2      |--->|          Module 3           |   |
-|   | Dependency Scanner |    | Changelog Monitor  |    |    AST Analyzer (LibCST)   |   |
+|   | Dependency Scanner |    | Changelog Monitor  |    |    AST Analyzer (LibCST)    |   |
 |   +--------------------+    +--------------------+    +--------------+--------------+   |
 |                                                                      |                  |
 |                                                                      v                  |
@@ -61,7 +61,7 @@ When software libraries update and introduce breaking API changes (such as depre
 |                                                                                         |
 |   +---------------------------------------------------------------------------------+   |
 |   |                              Data & Storage Layer                               |   |
-|   |          SQLite Database (SQLAlchemy 2.0)  *  Curated Benchmark Dataset           |   |
+|   |          SQLite Database (SQLAlchemy 2.0)  *  Curated Benchmark Dataset         |   |
 |   +---------------------------------------------------------------------------------+   |
 +-----------------------------------------------------------------------------------------+
 ```
@@ -266,4 +266,4 @@ Evaluation metrics obtained across the 26 benchmark test cases:
 
 ## License
 
-This project is licensed under the MIT License. Refer to `LICENSE` for details.
+This project is licensed under the MIT License.
