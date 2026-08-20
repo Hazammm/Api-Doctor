@@ -266,4 +266,4 @@ Evaluation metrics obtained across the 26 benchmark test cases:
 
 ## License
 
-This project is licensed under the MIT License.
+This project is licensed under MIT. 
