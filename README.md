@@ -1,6 +1,6 @@
 # APIDoctor
 
-> **Automated Program Repair for Dependency-Induced Breakages using LLM-Guided AST Transformation**
+ **Automated Program Repair for Dependency-Induced Breakages using LLM-Guided AST Transformation**
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688.svg)](https://fastapi.tiangolo.com/)
@@ -8,7 +8,7 @@
 [![LibCST](https://img.shields.io/badge/LibCST-1.3+-orange.svg)](https://github.com/Instagram/LibCST)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
----
+
 
 ## Project Overview
 
@@ -16,7 +16,6 @@ When software libraries update and introduce breaking API changes (such as depre
 
 **APIDoctor** is an end-to-end system that monitors Python project dependencies, identifies breaking API changes using Concrete Syntax Tree (CST) analysis, synthesizes precision source code repairs via Large Language Models (LLMs), and submits fully validated GitHub Pull Requests.
 
----
 
 ## Key Capabilities
 
@@ -26,8 +25,6 @@ When software libraries update and introduce breaking API changes (such as depre
 - **LLM Patch Generation**: Formulates targeted patches using Anthropic's Claude API with syntax validation, diff minimality verification, and automated retry mechanisms.
 - **Automated Pull Requests**: Manages Git branch creation, applies validated patches, and opens documented Pull Requests on target GitHub repositories.
 - **Web Dashboard**: Modern single-page application built with React and Vite for real-time pipeline monitoring and evaluation tracking.
-
----
 
 ## System Architecture
 
@@ -81,7 +78,6 @@ When software libraries update and introduce breaking API changes (such as depre
 | **Frontend Framework** | React 18 + Vite | User dashboard single-page application |
 | **Styling & Icons** | Vanilla CSS + Lucide React | Developer interface styling and typography |
 
----
 
 ## Directory Structure
 
@@ -130,7 +126,6 @@ apidoctor/
 └── README.md                      # Project documentation
 ```
 
----
 
 ## Setup and Installation
 
