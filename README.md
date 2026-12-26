@@ -231,7 +231,7 @@ pytest tests/
 
 ### Benchmark Evaluation Suite
 
-APIDoctor includes a dataset of **26 breaking change scenarios** across standard Python packages (`pandas`, `numpy`, `flask`, `requests`, `sqlalchemy`, `pydantic`, `django`, `pillow`, etc.).
+APIDoctor includes a dataset of **26 breaking change scenarios** across standard Python packages .
 
 Execute the benchmark evaluation runner:
 
